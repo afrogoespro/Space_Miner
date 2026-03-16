@@ -1,0 +1,9 @@
+{
+  "name": "starfreight-v1.48",
+  "version": "1.48.0",
+  "private": true,
+  "description": "Local co-op server for Starfreight v1.48",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

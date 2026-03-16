@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Starfreight V1.51</title>
+  <meta
+    name="description"
+    content="A grounded sci-fi exploration and trade prototype with sector flight, docking, markets, and ship upgrades."
+  >
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  >
+  <link rel="stylesheet" href="game.css">
+</head>
+<body>
+  <div class="hangar-overlay" id="shipSelectOverlay">
+    <section class="hangar-card">
+      <p class="section-label">Starter Hull</p>
+      <h2>Choose your first ship</h2>
+      <p class="muted">
+        Pick a role to start with. Each hull changes your opening route, but you can still evolve it later.
+      </p>
+      <div class="ship-pick-grid">
+        <button class="ship-pick" id="combatShipButton" type="button">
+          <span class="ship-pick-label">Combat Ship</span>
+          <strong>Interceptor Frame</strong>
+          <span class="ship-pick-copy">More firepower, better turn rate, lighter cargo.</span>
+        </button>
+        <button class="ship-pick" id="haulerShipButton" type="button">
+          <span class="ship-pick-label">Hauling Ship</span>
+          <strong>Freight Barge</strong>
+          <span class="ship-pick-copy">More cargo and fuel for trade-heavy openings.</span>
+        </button>
+        <button class="ship-pick" id="miningShipButton" type="button">
+          <span class="ship-pick-label">Mining Ship</span>
+          <strong>Prospector Rig</strong>
+          <span class="ship-pick-copy">Better mining reach, extraction speed, and survey tools.</span>
+        </button>
+        <button class="ship-pick" id="explorerShipButton" type="button">
+          <span class="ship-pick-label">Exploration Ship</span>
+          <strong>Survey Cutter</strong>
+          <span class="ship-pick-copy">Long-range scanners, faster surveying, and credits from charting signatures.</span>
+        </button>
+      </div>
+    </section>
+  </div>
+  <div class="shell">
+    <header class="topbar">
+      <div>
+          <p class="kicker">V1.51 Build</p>
+        <h1>Starfreight</h1>
+      </div>
+      <div class="topbar-side">
+        <div class="topbar-stats">
+          <article>
+            <span>Credits</span>
+            <strong id="creditsValue">0 cr</strong>
+          </article>
+          <article>
+            <span>Fuel</span>
+            <strong id="fuelValue">0 / 0</strong>
+          </article>
+          <article>
+            <span>Cargo</span>
+            <strong id="cargoValue">0 / 0</strong>
+          </article>
+          <article>
+            <span>Status</span>
+            <strong id="flightModeValue">Docked</strong>
+          </article>
+        </div>
+        <section class="music-panel">
+          <div>
+            <p class="section-label">BGM</p>
+            <strong id="musicTitleValue">Morning Sun / Set Us Free</strong>
+          </div>
+          <div class="music-controls">
+            <button class="ghost-button compact-button" id="musicToggleButton" type="button">Play</button>
+            <button class="ghost-button compact-button" id="musicNextButton" type="button">Next</button>
+          </div>
+          <label class="volume-control" for="musicVolumeSlider">
+            <span>Volume</span>
+            <input id="musicVolumeSlider" type="range" min="0" max="100" value="15">
+            <strong id="musicVolumeValue">15%</strong>
+          </label>
+          <label class="volume-control" for="sfxVolumeSlider">
+            <span>SFX</span>
+            <input id="sfxVolumeSlider" type="range" min="0" max="100" value="5">
+            <strong id="sfxVolumeValue">5%</strong>
+          </label>
+        </section>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="panel briefing-panel">
+        <section>
+          <p class="section-label">Loop</p>
+          <h2>Explore, recover, sell, upgrade, range farther.</h2>
+          <p class="muted">
+            Fly into surrounding sectors, collect industrial resources, dock at stations, and invest profits into a
+            more capable ship.
+          </p>
+        </section>
+
+        <section class="card">
+          <p class="section-label">Controls</p>
+          <ul class="detail-list">
+            <li><span>Rotate</span><strong>A / D</strong></li>
+            <li><span>Throttle</span><strong>Up / Down</strong></li>
+            <li><span>Thrust</span><strong>W</strong></li>
+            <li><span>Reverse</span><strong>S</strong></li>
+            <li><span>Dampeners</span><strong>Space</strong></li>
+            <li><span>Dock / undock</span><strong>E</strong></li>
+                <li><span>Active scan</span><strong>F</strong></li>
+            <li><span>Orbit assist</span><strong>R</strong></li>
+            <li><span>Command menu</span><strong>Right Click</strong></li>
+            <li><span>PDS modes</span><strong>1 / 2 / 3</strong></li>
+            <li><span>Call rescue tow</span><strong>G</strong></li>
+            <li><span>Zoom</span><strong>Z / X</strong></li>
+          </ul>
+        </section>
+
+        <section class="card tutorial-card">
+          <div class="section-head">
+            <p class="section-label">Flight Tutorial</p>
+            <button class="ghost-button compact-button" id="tutorialToggle" type="button">Hide</button>
+          </div>
+          <div id="tutorialBody">
+            <ol class="tutorial-list">
+              <li>Undock from Prospect Haven and set a low throttle to get a feel for the ship.</li>
+              <li>Follow the amber resource line until a signal is close and your speed is low.</li>
+              <li>Press <strong>F</strong> to start a mining laser cycle on the highlighted deposit.</li>
+              <li>Press <strong>R</strong> near a target if you want the ship to hold a mining orbit.</li>
+              <li>Use <strong>1</strong>, <strong>2</strong>, or <strong>3</strong> to toggle your point defense mode, then fly through pirate loot to auto-collect it.</li>
+              <li>If you burn all fuel, press <strong>G</strong> to request an emergency tow back to the nearest station.</li>
+              <li>Return to a station, dock with <strong>E</strong>, then sell cargo and buy upgrades.</li>
+            </ol>
+            <p class="muted" id="tutorialHint">
+              Mining only works when you are close to the highlighted node and moving slowly enough for the cutting rig
+              to stay locked.
+            </p>
+          </div>
+        </section>
+
+        <section class="card">
+          <p class="section-label">Navigation</p>
+          <div class="info-grid">
+            <div>
+              <span>Sector</span>
+              <strong id="sectorValue">Kepler Verge</strong>
+            </div>
+            <div>
+              <span>Nearest Station</span>
+              <strong id="nearestStationValue">-</strong>
+            </div>
+            <div>
+              <span>Velocity</span>
+              <strong id="velocityValue">0 u/s</strong>
+            </div>
+            <div>
+              <span>Throttle</span>
+              <strong id="throttleValue">25%</strong>
+            </div>
+            <div>
+              <span>Scanner</span>
+              <strong id="scannerValue">0 u</strong>
+            </div>
+            <div>
+              <span>Zoom</span>
+              <strong id="zoomValue">100%</strong>
+            </div>
+            <div>
+              <span>Mining</span>
+              <strong id="miningValue">Idle</strong>
+            </div>
+            <div>
+              <span>Orbit</span>
+              <strong id="orbitValue">Manual</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <p class="section-label">Co-op Link</p>
+            <strong id="multiplayerStatusValue">Offline</strong>
+          </div>
+          <div class="coop-form">
+            <label class="field-label" for="playerNameInput">
+              <span>Pilot</span>
+              <input id="playerNameInput" type="text" maxlength="18" value="Pilot">
+            </label>
+            <label class="field-label" for="roomIdInput">
+              <span>Room Code</span>
+              <input id="roomIdInput" type="text" maxlength="12" placeholder="ROOM-01">
+            </label>
+          </div>
+          <div class="head-actions">
+            <button class="action-button compact-button" id="createRoomButton" type="button">Create Room</button>
+            <button class="ghost-button compact-button" id="joinRoomButton" type="button">Join Room</button>
+            <button class="ghost-button compact-button" id="leaveRoomButton" type="button">Leave Room</button>
+          </div>
+          <div class="info-grid contractor-grid">
+            <div>
+              <span>Active Room</span>
+              <strong id="multiplayerRoomValue">Solo</strong>
+            </div>
+            <div>
+              <span>Wingmates</span>
+              <strong id="wingmateCountValue">0</strong>
+            </div>
+            <div>
+              <span>Network Bonus</span>
+              <strong id="coopBonusValue">0%</strong>
+            </div>
+            <div>
+              <span>Host Mode</span>
+              <strong id="multiplayerModeValue">Local</strong>
+            </div>
+          </div>
+          <p class="muted" id="multiplayerHint">
+            Run the local room server to fly the same sector with a friend. Nearby allies boost survey and mining payouts.
+          </p>
+        </section>
+
+        <section class="card">
+          <p class="section-label">Activity Log</p>
+          <div class="log" id="logList"></div>
+        </section>
+      </aside>
+
+      <section class="panel viewport-panel">
+        <div class="viewport-header">
+          <div class="hud-chip">
+            <span>Objective</span>
+            <strong>Establish a profitable route</strong>
+          </div>
+          <div class="hud-chip">
+            <span>Current Station</span>
+            <strong id="currentStationValue">Prospect Haven</strong>
+          </div>
+        </div>
+
+        <div class="canvas-frame">
+          <canvas id="gameCanvas" width="1200" height="760" aria-label="Sector flight view"></canvas>
+          <div class="center-reticle"></div>
+          <div class="resource-context-menu" id="resourceContextMenu" hidden>
+            <p class="section-label">Resource Command</p>
+            <strong id="resourceContextTitle">Resource</strong>
+            <p class="muted resource-context-copy" id="resourceContextDetail">No target selected.</p>
+            <div class="resource-context-actions">
+              <button class="ghost-button compact-button" id="resourceTravelButton" type="button">Travel To</button>
+              <button class="ghost-button compact-button" id="resourceOrbitTightButton" type="button">Orbit Tight</button>
+              <button class="ghost-button compact-button" id="resourceOrbitStandardButton" type="button">Orbit Standard</button>
+              <button class="ghost-button compact-button" id="resourceOrbitWideButton" type="button">Orbit Wide</button>
+              <button class="action-button compact-button" id="resourceMineButton" type="button">Mine Target</button>
+            </div>
+          </div>
+          <div class="flight-hud-top">
+            <article class="hud-readout compact">
+              <span>Credits</span>
+              <strong id="hudCreditsValue">0 cr</strong>
+              <small>Available funds</small>
+            </article>
+            <article class="hud-readout compact">
+              <span>Fuel</span>
+              <strong id="hudFuelTopValue">0 / 0</strong>
+              <small>Transit reserve</small>
+            </article>
+            <article class="hud-readout compact">
+              <span>Cargo</span>
+              <strong id="hudCargoTopValue">0 / 0</strong>
+              <small>Hold occupancy</small>
+            </article>
+            <article class="hud-readout compact">
+              <span>Status</span>
+              <strong id="hudStatusValue">Docked</strong>
+              <small id="hudTradeRouteValue">Manual operations</small>
+            </article>
+          </div>
+          <div class="flight-hud">
+            <article class="hud-readout">
+              <span>Mining Rig</span>
+              <strong id="hudMiningRangeValue">0 u</strong>
+              <small id="hudMiningYieldValue">Yield 0 / cycle</small>
+            </article>
+            <article class="hud-readout">
+              <span>Hold</span>
+              <strong id="hudHoldValue">0 / 0</strong>
+              <small id="hudCargoManifestValue">Hold empty</small>
+            </article>
+            <article class="hud-readout">
+              <span>Resources</span>
+              <strong id="hudResourceValue">No lock</strong>
+              <small id="hudResourceDetailValue">No field data</small>
+            </article>
+            <article class="hud-readout">
+              <span>Autopilot</span>
+              <strong id="hudAutopilotValue">Manual</strong>
+              <small id="hudAutopilotDetailValue">Click a station to route</small>
+            </article>
+          </div>
+        </div>
+
+        <div class="viewport-footer">
+          <article class="footer-card">
+            <span>Hull</span>
+            <div class="meter"><div class="meter-fill hull-fill" id="hullFill"></div></div>
+            <strong id="hullValue">100%</strong>
+          </article>
+          <article class="footer-card">
+            <span>Throttle</span>
+            <div class="meter"><div class="meter-fill throttle-fill" id="throttleFill"></div></div>
+            <strong id="throttleHudValue">25%</strong>
+          </article>
+          <article class="footer-card">
+            <span>Docking</span>
+            <strong id="dockHintValue">Near station to dock</strong>
+            <button class="ghost-button compact-button footer-button" id="terminalToggleButton" type="button">Open Terminal</button>
+          </article>
+          <article class="footer-card">
+            <span>Resource Signal</span>
+            <strong id="resourceHintValue">No signal locked</strong>
+          </article>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <div class="station-overlay" id="stationOverlay" hidden>
+      <aside class="panel terminal-panel docked-panel">
+        <section class="card terminal-header">
+          <div>
+            <p class="section-label">Station Terminal</p>
+            <h2 id="terminalTitle">Prospect Haven</h2>
+          </div>
+          <div class="head-actions">
+            <div class="credit-chip">
+              <span>Credits</span>
+              <strong id="terminalCreditsValue">0 cr</strong>
+            </div>
+            <button class="ghost-button compact-button" id="terminalCloseButton" type="button">Close Terminal</button>
+            <button class="action-button" id="dockButton" type="button">Undock</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <p class="section-label">Station Services</p>
+          <div class="service-grid">
+            <button class="action-button" id="refuelButton" type="button">Refuel</button>
+            <button class="action-button" id="repairButton" type="button">Repair Hull</button>
+            <button class="action-button" id="rescueButton" type="button">Call Tow</button>
+          </div>
+          <p class="muted" id="serviceHint">Docked services available.</p>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <div>
+              <p class="section-label">Refinery</p>
+              <p class="muted table-caption">Process raw ore into higher-value cargo before you trade it.</p>
+            </div>
+          </div>
+          <div class="table table-compact" id="refineryTable"></div>
+          <p class="muted" id="refineryHint">Dock to refine raw materials.</p>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <p class="section-label">Flight Assist</p>
+            <div class="head-actions">
+              <button class="ghost-button compact-button" id="autopilotToggleButton" type="button">Autopilot</button>
+              <button class="ghost-button compact-button" id="orbitButton" type="button">Orbit Target</button>
+            </div>
+          </div>
+          <div class="service-grid pds-grid">
+            <button class="ghost-button compact-button" id="pdsMode1Button" type="button">PDS-1</button>
+            <button class="ghost-button compact-button" id="pdsMode2Button" type="button">PDS-2</button>
+            <button class="ghost-button compact-button" id="pdsMode3Button" type="button">PDS-3</button>
+          </div>
+          <p class="muted" id="orbitHint">Select a nearby resource and press R to hold a circular mining path.</p>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <div>
+              <p class="section-label">Contract Crew</p>
+              <p class="muted table-caption" id="contractorCopy">Hire miners to run belts and auto-sell while the game stays open.</p>
+            </div>
+            <button class="action-button" id="hireMinerButton" type="button">Hire Miner</button>
+          </div>
+          <div class="info-grid contractor-grid">
+            <div>
+              <span id="contractorRosterLabel">Active Miners</span>
+              <strong id="contractorCountValue">0 / 0</strong>
+            </div>
+            <div>
+              <span id="contractorIncomeLabel">Idle Income</span>
+              <strong id="contractorIncomeValue">0 cr / cycle</strong>
+            </div>
+          </div>
+          <p class="muted" id="contractorStatusValue">Dock at a station to hire your first mining contractor.</p>
+        </section>
+
+        <section class="card">
+          <p class="section-label">Operations Program</p>
+          <div class="info-grid contractor-grid">
+            <div>
+              <span>Fleet Tier</span>
+              <strong id="fleetTierValue">Tier 1</strong>
+            </div>
+            <div>
+              <span>Contractor Cap</span>
+              <strong id="contractorCapValue">3</strong>
+            </div>
+          </div>
+          <p class="muted" id="hullLicenseValue">Current license: Prospect hulls.</p>
+          <p class="muted" id="nextUnlockValue">Next unlock: build toward Tier 2.</p>
+        </section>
+
+        <section class="card">
+          <p class="section-label">Route Board</p>
+          <div class="route-list" id="routeList"></div>
+        </section>
+
+        <section class="card">
+          <div class="section-head collapsible-head">
+            <div>
+              <p class="section-label">Shipyard Upgrades</p>
+              <p class="muted table-caption">Each station stocks different module families.</p>
+            </div>
+            <button class="ghost-button compact-button" id="upgradeToggle" type="button">Collapse</button>
+          </div>
+          <div class="table-section" id="upgradeSection">
+            <div class="table table-compact" id="upgradeTable"></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-head collapsible-head">
+            <div>
+              <p class="section-label">Market</p>
+              <p class="muted table-caption">Use Buy or Buy Max while docked to load a route quickly.</p>
+            </div>
+            <div class="head-actions">
+              <div class="credit-chip credit-chip-inline">
+                <span>Balance</span>
+                <strong id="marketCreditsValue">0 cr</strong>
+              </div>
+              <button class="ghost-button compact-button" id="marketToggle" type="button">Collapse</button>
+              <button class="ghost-button" id="sellAllButton" type="button">Sell All Cargo</button>
+            </div>
+          </div>
+          <div class="table-section" id="marketSection">
+            <div class="table table-compact" id="marketTable"></div>
+          </div>
+        </section>
+      </aside>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
